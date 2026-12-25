@@ -903,6 +903,24 @@
 			<Control ID="btnOk">CONFIRM</Control>
 			<Control ID="lblCancel">Cancel</Control>
 		</Form>
+		<Form ID="TasPlayerWindow">
+			<Control ID="wndTitle">BizHawk TAS Player</Control>
+			<Control ID="lblMovie">Movie (.bk2):</Control>
+			<Control ID="btnBrowse">Browse...</Control>
+			<Control ID="lblFrameOffset">Frame offset:</Control>
+			<Control ID="lblFrameOffsetHelp">(shifts the input to fine tune the sync)</Control>
+			<Control ID="btnReload">Apply</Control>
+			<Control ID="lblGame">Game:</Control>
+			<Control ID="lblAuthor">Author:</Control>
+			<Control ID="lblLength">Length:</Control>
+			<Control ID="lblRerecords">Rerecords:</Control>
+			<Control ID="lblRom">ROM:</Control>
+			<Control ID="chkIgnoreRomMismatch">Play anyway (the movie will most likely desync)</Control>
+			<Control ID="lblNotes">Notes and warnings:</Control>
+			<Control ID="btnStart">Play from power-on</Control>
+			<Control ID="btnStop">Stop</Control>
+			<Control ID="btnClose">Close</Control>
+		</Form>
 		<Form ID="MovieRecordWindow">
 			<Control ID="wndTitle">Movie Recording Settings</Control>
 			<Control ID="lblSaveTo">Save to:</Control>
@@ -3525,6 +3543,7 @@ E
 			<Value ID="Movies">Movies</Value>
 			<Value ID="Play">Play...</Value>
 			<Value ID="Record">Record...</Value>
+			<Value ID="TasPlayer">Play BizHawk TAS (.bk2)...</Value>
 			<Value ID="Stop">Stop</Value>
 			<Value ID="SoundRecorder">Sound Recorder</Value>
 			<Value ID="VideoRecorder">Video Recorder</Value>

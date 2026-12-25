@@ -217,6 +217,7 @@ namespace Mesen.Mcp
 				limits["maxSnapshots"] = MaxSnapshots;
 				limits["scriptNativeLogRows"] = McpScriptLogStore.NativeLogRows;
 			}
+			node["tas"] = BuildTasCapabilities();
 			node["breakpointConditions"] = new JsonObject() {
 				["halting"] = "native Mesen expression (for example: value == 0x55, (value & 0x0200) != 0, a == 5)",
 				["countLog"] = "translated to Lua: value, oldvalue, address, pc, a, x, y, sp, d, k, dbr, ps, frame, [addr], {addr}, && || ! == != < > <= >= & | ^ << >> + - * / %"
@@ -362,6 +363,23 @@ namespace Mesen.Mcp
 					Add("screen_buffer", screen?["n"]?.GetValue<long>() > 0, screen?.ToJsonString() ?? "");
 				} catch(Exception ex) {
 					Add("screen_buffer", false, ex.Message);
+				}
+
+				try {
+					JsonNode? tasLua = RunHiddenScript("__selftest_tas",
+						"emu.mcp.result({lag = type(emu.getLagCount) == 'function' and type(emu.getLagCount()) == 'number', " +
+						"poll = type(emu.getPollCount) == 'function' and type(emu.getPollCount()) == 'number', " +
+						"isLag = type(emu.isLagFrame) == 'function' and type(emu.isLagFrame()) == 'boolean', " +
+						"tasFrame = type(emu.getTasFrame) == 'function' and type(emu.getTasFrame()) == 'number', " +
+						"tasInput = type(emu.getTasInput) == 'function'})", 0);
+					bool luaOk = tasLua is JsonObject t && t.All(kv => kv.Value?.GetValue<bool>() == true);
+					Add("tas_lua_api", luaOk, tasLua?.ToJsonString() ?? "");
+
+					// The TAS provider must report its state and accept rows without a session.
+					TasProviderState tasState = TasState();
+					Add("tas_provider_state", tasState.PollCounter == InputApi.GetPollCounter(), $"frame={tasState.Frame} enabled={tasState.Enabled} polls={tasState.PollCounter}");
+				} catch(Exception ex) {
+					Add("tas_lua_api", false, ex.Message);
 				}
 			} finally {
 				try { EmuApi.LoadStateFile(tempState); } catch { }

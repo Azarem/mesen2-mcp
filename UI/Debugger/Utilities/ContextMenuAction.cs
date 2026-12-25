@@ -588,6 +588,8 @@ namespace Mesen.Debugger.Utilities
 		Play,
 		[IconFile("Record")]
 		Record,
+		[IconFile("Movie")]
+		TasPlayer,
 		[IconFile("MediaStop")]
 		Stop,
 		

@@ -682,6 +682,7 @@
     <ClInclude Include="Shared\Movies\MesenMovie.h" />
     <ClInclude Include="Shared\Movies\MovieManager.h" />
     <ClInclude Include="Shared\Movies\MovieRecorder.h" />
+    <ClInclude Include="Shared\Movies\TasInputProvider.h" />
     <ClInclude Include="SNES\Coprocessors\DSP\NecDsp.h" />
     <ClInclude Include="SNES\Debugger\NecDspDisUtils.h" />
     <ClInclude Include="SNES\Coprocessors\DSP\NecDspTypes.h" />
@@ -1044,6 +1045,7 @@
     <ClCompile Include="Shared\MessageManager.cpp" />
     <ClCompile Include="Shared\Movies\MovieManager.cpp" />
     <ClCompile Include="Shared\Movies\MovieRecorder.cpp" />
+    <ClCompile Include="Shared\Movies\TasInputProvider.cpp" />
     <ClCompile Include="SNES\Coprocessors\MSU1\Msu1.cpp" />
     <ClCompile Include="SNES\Input\Multitap.cpp" />
     <ClCompile Include="SNES\Coprocessors\DSP\NecDsp.cpp" />

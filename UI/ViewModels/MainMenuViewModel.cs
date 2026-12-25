@@ -723,6 +723,15 @@ namespace Mesen.ViewModels
 							}.ShowCenteredDialog((Control)wnd);
 						}
 					},
+					new ContextMenuSeparator(),
+					new MainMenuAction() {
+						ActionType = ActionType.TasPlayer,
+						IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType == ConsoleType.Snes && !RecordApi.MovieRecording() && !RecordApi.MoviePlaying(),
+						OnClick = () => {
+							ApplicationHelper.GetOrCreateUniqueWindow(wnd, () => new TasPlayerWindow());
+						}
+					},
+					new ContextMenuSeparator(),
 					new MainMenuAction() {
 						ActionType = ActionType.Stop,
 						IsEnabled = () => IsGameRunning && (RecordApi.MovieRecording() || RecordApi.MoviePlaying()),

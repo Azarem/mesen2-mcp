@@ -21,6 +21,20 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern UInt16 GetKeyCode([MarshalAs(UnmanagedType.LPUTF8Str)]string keyName);
 		
 		[DllImport(DllPath)] public static extern void ResetLagCounter();
+		[DllImport(DllPath)] public static extern UInt32 GetLagCounter();
+		[DllImport(DllPath)] public static extern UInt32 GetPollCounter();
+		[DllImport(DllPath)][return: MarshalAs(UnmanagedType.I1)] public static extern bool WasLastFrameLag();
+		/// <summary>Lag flags per absolute poll index (0 = unknown, 1 = input read, 2 = lag frame).</summary>
+		[DllImport(DllPath)] public static extern unsafe void GetLagLog(UInt32 startPoll, UInt32 count, byte* output);
+
+		// TAS input provider (see Core/Shared/Movies/TasInputProvider.h)
+		[DllImport(DllPath)] public static extern void TasSetEnabled([MarshalAs(UnmanagedType.I1)] bool enabled);
+		[DllImport(DllPath)] public static extern void TasSetAutoStart([MarshalAs(UnmanagedType.I1)] bool autoStart);
+		[DllImport(DllPath)] public static extern unsafe void TasSetRows(UInt32 startRow, UInt32 rowCount, UInt16* masks);
+		[DllImport(DllPath)] public static extern void TasTruncate(UInt32 rowCount);
+		[DllImport(DllPath)] public static extern void TasSetPosition(Int32 frameRow);
+		[DllImport(DllPath)] public static extern void TasGetState(ref TasProviderState state);
+		[DllImport(DllPath)] public static extern unsafe void TasGetLagLog(UInt32 startRow, UInt32 count, byte* output);
 
 		[DllImport(DllPath)][return: MarshalAs(UnmanagedType.I1)] public static extern bool HasControlDevice(ControllerType type);
 
@@ -57,6 +71,18 @@ namespace Mesen.Interop
 			}
 			return keys;
 		}
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	public struct TasProviderState
+	{
+		public Int64 PollBase;
+		public UInt32 BufferRows;
+		public UInt32 PollCounter;
+		public Int32 Frame;
+		[MarshalAs(UnmanagedType.I1)] public bool Enabled;
+		[MarshalAs(UnmanagedType.I1)] public bool EndReached;
+		[MarshalAs(UnmanagedType.I1)] public bool InputReadSoFar;
 	}
 
 	public enum CursorImage

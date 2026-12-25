@@ -138,6 +138,9 @@ vector<shared_ptr<BaseControlDevice>> BaseControlManager::GetControlDevices()
 void BaseControlManager::Serialize(Serializer& s)
 {
 	SV(_pollCounter);
+
+	//Part of the lag bookkeeping: a state saved after the game read the input must not turn the frame into a lag frame when it is loaded
+	SV(_wasInputRead);
 }
 
 void BaseControlManager::RegisterControlDevice(shared_ptr<BaseControlDevice> controlDevice)
@@ -192,10 +195,45 @@ void BaseControlManager::UpdateInputState()
 
 void BaseControlManager::ProcessEndOfFrame()
 {
-	if(!_wasInputRead) {
+	bool isLag = !_wasInputRead;
+	if(isLag) {
 		_lagCounter++;
 	}
+	_lastFrameWasLag = isLag;
+
+	//The input of the frame that just ended was supplied by the previous poll
+	if(_pollCounter > 0) {
+		uint32_t pollIndex = _pollCounter - 1;
+		if(_lagLog.empty()) {
+			_lagLog.assign(LagLogSize, 0);
+		}
+		_lagLog[pollIndex & LagLogMask] = ((pollIndex + 1) << 1) | (isLag ? 1 : 0);
+	}
+
 	_wasInputRead = false;
+}
+
+bool BaseControlManager::WasInputReadSoFar()
+{
+	return _wasInputRead;
+}
+
+bool BaseControlManager::WasLastFrameLag()
+{
+	return _lastFrameWasLag;
+}
+
+void BaseControlManager::GetLagLog(uint32_t startPoll, uint32_t count, uint8_t* out)
+{
+	for(uint32_t i = 0; i < count; i++) {
+		uint32_t pollIndex = startPoll + i;
+		uint32_t entry = _lagLog.empty() ? 0 : _lagLog[pollIndex & LagLogMask];
+		if(entry != 0 && (entry >> 1) == pollIndex + 1) {
+			out[i] = (entry & 1) ? 2 : 1;
+		} else {
+			out[i] = 0;
+		}
+	}
 }
 
 void BaseControlManager::SetInputReadFlag()

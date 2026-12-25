@@ -1,0 +1,79 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:m="clr-namespace:Mesen"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="420"
+	x:Class="Mesen.Windows.TasPlayerWindow"
+	Width="560" Height="420"
+	MinWidth="460" MinHeight="360"
+	x:DataType="vm:TasPlayerViewModel"
+	Title="{l:Translate wndTitle}"
+>
+	<Design.DataContext>
+		<vm:TasPlayerViewModel />
+	</Design.DataContext>
+
+	<DockPanel Margin="8">
+		<StackPanel DockPanel.Dock="Bottom" Margin="0 8 0 0" Spacing="4">
+			<ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="8" />
+			<TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" MinHeight="18" />
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+				<c:ButtonWithIcon Icon="Assets/MediaPlay.png" MinWidth="110" Click="Start_OnClick" IsEnabled="{Binding CanStart}" Text="{l:Translate btnStart}" />
+				<c:ButtonWithIcon Icon="Assets/MediaStop.png" MinWidth="90" Click="Stop_OnClick" IsEnabled="{Binding CanStop}" Text="{l:Translate btnStop}" />
+				<Button MinWidth="70" HorizontalContentAlignment="Center" IsCancel="True" Click="Close_OnClick" Content="{l:Translate btnClose}" />
+			</StackPanel>
+		</StackPanel>
+
+		<StackPanel Spacing="6">
+			<Grid ColumnDefinitions="Auto,1*,Auto">
+				<TextBlock Text="{l:Translate lblMovie}" VerticalAlignment="Center" Margin="0 0 6 0" />
+				<TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding MoviePath}" />
+				<Button Grid.Column="2" Margin="6 0 0 0" Click="Browse_OnClick" IsEnabled="{Binding CanLoad}" Content="{l:Translate btnBrowse}" />
+			</Grid>
+
+			<StackPanel Orientation="Horizontal" Spacing="6">
+				<TextBlock Text="{l:Translate lblFrameOffset}" VerticalAlignment="Center" />
+				<c:MesenNumericUpDown Minimum="-600" Maximum="600" Value="{Binding FrameOffset}" IsEnabled="{Binding CanLoad}" />
+				<TextBlock Text="{l:Translate lblFrameOffsetHelp}" Foreground="Gray" VerticalAlignment="Center" />
+				<Button Click="Reload_OnClick" IsEnabled="{Binding CanLoad}" Content="{l:Translate btnReload}" />
+			</StackPanel>
+
+			<Grid ColumnDefinitions="Auto,1*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding ShowMovieInfo}" Margin="0 6 0 0">
+				<TextBlock Text="{l:Translate lblGame}" Margin="0 0 8 2" />
+				<TextBlock Grid.Column="1" Text="{Binding GameName}" />
+				<TextBlock Grid.Row="1" Text="{l:Translate lblAuthor}" Margin="0 0 8 2" />
+				<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Author}" />
+				<TextBlock Grid.Row="2" Text="{l:Translate lblLength}" Margin="0 0 8 2" />
+				<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Length}" />
+				<TextBlock Grid.Row="3" Text="{l:Translate lblRerecords}" Margin="0 0 8 2" />
+				<TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Rerecords}" />
+				<TextBlock Grid.Row="4" Text="{l:Translate lblRom}" Margin="0 0 8 2" />
+				<TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding RomStatus}" TextWrapping="Wrap">
+					<TextBlock.Styles>
+						<Style Selector="TextBlock">
+							<Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+						</Style>
+					</TextBlock.Styles>
+				</TextBlock>
+			</Grid>
+
+			<CheckBox IsVisible="{Binding RomStatusIsError}" IsChecked="{Binding IgnoreRomMismatch}" Content="{l:Translate chkIgnoreRomMismatch}" />
+
+			<TextBlock Text="{l:Translate lblNotes}" Foreground="Gray" Margin="0 6 0 0" IsVisible="{Binding ShowMovieInfo}" />
+			<TextBox
+				IsReadOnly="True"
+				Height="110"
+				AcceptsReturn="True"
+				TextWrapping="Wrap"
+				IsVisible="{Binding ShowMovieInfo}"
+				ScrollViewer.VerticalScrollBarVisibility="Auto"
+				Text="{Binding WarningsText}"
+			/>
+		</StackPanel>
+	</DockPanel>
+</Window>

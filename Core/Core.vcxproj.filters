@@ -1051,6 +1051,12 @@
     <ClInclude Include="Shared\Movies\MovieTypes.h">
       <Filter>Shared\Movies</Filter>
     </ClInclude>
+    <ClCompile Include="Shared\Movies\TasInputProvider.cpp">
+      <Filter>Shared\Movies</Filter>
+    </ClCompile>
+    <ClInclude Include="Shared\Movies\TasInputProvider.h">
+      <Filter>Shared\Movies</Filter>
+    </ClInclude>
     <ClCompile Include="Shared\Video\BaseVideoFilter.cpp">
       <Filter>Shared\Video</Filter>
     </ClCompile>

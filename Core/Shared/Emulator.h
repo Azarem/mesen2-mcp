@@ -23,6 +23,7 @@ class RewindManager;
 class BatteryManager;
 class CheatManager;
 class MovieManager;
+class TasInputProvider;
 class HistoryViewer;
 class FrameLimiter;
 class DebugStats;
@@ -85,6 +86,7 @@ private:
 	const shared_ptr<GameServer> _gameServer;
 	const shared_ptr<GameClient> _gameClient;
 	const shared_ptr<RewindManager> _rewindManager;
+	const shared_ptr<TasInputProvider> _tasInput;
 
 	thread_local static thread::id _currentThreadId;
 	thread::id _emulationThreadId;
@@ -200,6 +202,7 @@ public:
 	BatteryManager* GetBatteryManager() { return _batteryManager.get(); }
 	CheatManager* GetCheatManager() { return _cheatManager.get(); }
 	MovieManager* GetMovieManager() { return _movieManager.get(); }
+	TasInputProvider* GetTasInput() { return _tasInput.get(); }
 	HistoryViewer* GetHistoryViewer() { return _historyViewer.get(); }
 	GameServer* GetGameServer() { return _gameServer.get(); }
 	GameClient* GetGameClient() { return _gameClient.get(); }

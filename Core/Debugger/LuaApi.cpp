@@ -25,6 +25,7 @@
 #include "Shared/Interfaces/IKeyManager.h"
 #include "Shared/ControllerHub.h"
 #include "Shared/BaseControlManager.h"
+#include "Shared/Movies/TasInputProvider.h"
 #include "Utilities/HexUtilities.h"
 #include "Utilities/FolderUtilities.h"
 #include "Utilities/magic_enum.hpp"
@@ -137,6 +138,11 @@ int LuaApi::GetLibrary(lua_State *lua)
 
 		{ "isKeyPressed", LuaApi::IsKeyPressed },
 		{ "getInput", LuaApi::GetInput },
+		{ "getLagCount", LuaApi::GetLagCount },
+		{ "getPollCount", LuaApi::GetPollCount },
+		{ "isLagFrame", LuaApi::IsLagFrame },
+		{ "getTasFrame", LuaApi::GetTasFrame },
+		{ "getTasInput", LuaApi::GetTasInput },
 		{ "setInput", LuaApi::SetInput },
 
 		{ "getAccessCounters", LuaApi::GetAccessCounters },
@@ -859,6 +865,58 @@ int LuaApi::GetInput(lua_State *lua)
 	}
 
 	return 1;
+}
+
+int LuaApi::GetLagCount(lua_State* lua)
+{
+	LuaCallHelper l(lua);
+	checkparams();
+	l.Return(_emu->GetLagCounter());
+	return l.ReturnCount();
+}
+
+int LuaApi::GetPollCount(lua_State* lua)
+{
+	LuaCallHelper l(lua);
+	checkparams();
+	l.Return(_emu->GetConsoleUnsafe()->GetControlManager()->GetPollCounter());
+	return l.ReturnCount();
+}
+
+int LuaApi::IsLagFrame(lua_State* lua)
+{
+	LuaCallHelper l(lua);
+	checkparams();
+	l.Return(_emu->GetConsoleUnsafe()->GetControlManager()->WasLastFrameLag());
+	return l.ReturnCount();
+}
+
+//emu.getTasFrame(): the position of the TAS movie (rows applied so far), -1 when no TAS movie drives the controllers
+int LuaApi::GetTasFrame(lua_State* lua)
+{
+	LuaCallHelper l(lua);
+	checkparams();
+	TasProviderState state = {};
+	_emu->GetTasInput()->GetState(&state);
+	l.Return(state.Enabled ? state.Frame : -1);
+	return l.ReturnCount();
+}
+
+//emu.getTasInput(frame [, port]): the button mask (a=1 b=2 x=4 y=8 l=16 r=32 up=64 down=128 left=256 right=512 select=1024 start=2048)
+//of a TAS movie row, -1 when no TAS movie drives the controllers
+int LuaApi::GetTasInput(lua_State* lua)
+{
+	LuaCallHelper l(lua);
+	l.ForceParamCount(2);
+	int port = l.ReadInteger(0);
+	int frame = l.ReadInteger();
+	checkminparams(1);
+	errorCond(port < 0 || port >= (int)TasInputProvider::PortCount, "Invalid port number - must be between 0 to 7");
+	errorCond(frame < 0, "Invalid frame - must be 0 or greater");
+	TasProviderState state = {};
+	_emu->GetTasInput()->GetState(&state);
+	l.Return(state.Enabled ? (int)_emu->GetTasInput()->GetMask((uint32_t)frame, (uint32_t)port) : -1);
+	return l.ReturnCount();
 }
 
 int LuaApi::SetInput(lua_State* lua)

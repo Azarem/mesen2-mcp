@@ -249,6 +249,7 @@ namespace Mesen.Mcp
 			AddDebugTools(tools);
 			AddVideoTools(tools);
 			AddMetaTools(tools);
+			AddTasTools(tools);
 			AddInputTools(tools);
 			return tools;
 		}

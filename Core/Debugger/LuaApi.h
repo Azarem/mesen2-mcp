@@ -75,6 +75,11 @@ public:
 	static int IsKeyPressed(lua_State *lua);
 
 	static int GetInput(lua_State *lua);
+	static int GetLagCount(lua_State *lua);
+	static int GetPollCount(lua_State *lua);
+	static int IsLagFrame(lua_State *lua);
+	static int GetTasFrame(lua_State *lua);
+	static int GetTasInput(lua_State *lua);
 	static int SetInput(lua_State *lua);
 
 	static int AddCheat(lua_State *lua);

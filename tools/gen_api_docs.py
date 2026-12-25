@@ -41,6 +41,14 @@ CATEGORIES = [
         "get_palette_info"]),
     ("Input", [
         "get_input", "set_input", "clear_input", "play_input", "record_input", "play_input_file"]),
+    ("TAS session and movie", [
+        "tas_new", "tas_status", "tas_set_mode", "tas_get_input", "tas_edit", "tas_seek", "tas_play", "tas_step",
+        "tas_lag_log", "tas_greenzone", "tas_verify"]),
+    ("TAS branches, search and watches", [
+        "tas_branch_save", "tas_branch_load", "tas_branch_list", "tas_branch_diff", "tas_try", "tas_scan_delay",
+        "ram_search_start", "ram_search_filter", "ram_search_list", "watch_set", "watch_sample"]),
+    ("TAS movie files", [
+        "tas_import_bk2", "tas_export_bk2", "tas_import_input", "tas_import_msm", "tas_export_msm", "tas_play_msm"]),
     ("Save states", [
         "save_state_file", "load_state_file", "list_states"]),
     ("Lua scripting and recipes", [

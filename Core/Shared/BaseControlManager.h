@@ -27,6 +27,13 @@ protected:
 	uint32_t _pollCounter = 0;
 	uint32_t _lagCounter = 0;
 	bool _wasInputRead = false;
+	bool _lastFrameWasLag = false;
+
+	//Per-poll lag log (TAS tooling). Entry = ((pollIndex + 1) << 1) | lag, 0 = never written.
+	//The slot of a poll index is (pollIndex & LagLogMask), a stale slot is detected by the stored index.
+	static constexpr uint32_t LagLogSize = 1 << 20;
+	static constexpr uint32_t LagLogMask = LagLogSize - 1;
+	vector<uint32_t> _lagLog;
 
 	void RegisterControlDevice(shared_ptr<BaseControlDevice> controlDevice);
 
@@ -48,6 +55,12 @@ public:
 	void SetInputReadFlag();
 	uint32_t GetLagCounter();
 	void ResetLagCounter();
+	bool WasLastFrameLag();
+	bool WasInputReadSoFar();
+
+	//Fills out[i] for polls [startPoll, startPoll + count): 0 = unknown, 1 = input was read (no lag), 2 = lag frame.
+	//The poll index is the value of GetPollCounter() when the poll that supplied the frame's input happened.
+	void GetLagLog(uint32_t startPoll, uint32_t count, uint8_t* out);
 
 	bool HasControlDevice(ControllerType type);
 	virtual bool IsKeyboardConnected() { return false; }

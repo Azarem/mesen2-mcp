@@ -36,7 +36,7 @@ class Client:
     def __init__(self, host_dll, extra_args=()):
         env = dict(os.environ, MESEN_MCP_DEBUG="0")
         self.proc = subprocess.Popen(
-            ["dotnet", host_dll, *extra_args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            ([host_dll] if host_dll.lower().endswith(".exe") else ["dotnet", host_dll]) + list(extra_args), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, env=env)
         self.stderr_lines = []
         threading.Thread(target=self._drain_stderr, daemon=True).start()

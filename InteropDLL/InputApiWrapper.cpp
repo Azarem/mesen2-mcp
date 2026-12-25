@@ -3,6 +3,8 @@
 #include "Core/Shared/BaseControlManager.h"
 #include "Core/Shared/KeyManager.h"
 #include "Core/Shared/ShortcutKeyHandler.h"
+#include "Core/Shared/Interfaces/IConsole.h"
+#include "Core/Shared/Movies/TasInputProvider.h"
 #include "Utilities/StringUtilities.h"
 #include "Core/Shared/Interfaces/IMouseManager.h"
 
@@ -82,6 +84,69 @@ extern "C"
 	DllExport void __stdcall ResetLagCounter()
 	{
 		_emu->ResetLagCounter();
+	}
+
+	DllExport uint32_t __stdcall GetLagCounter()
+	{
+		return _emu->GetLagCounter();
+	}
+
+	DllExport uint32_t __stdcall GetPollCounter()
+	{
+		IConsole* console = _emu->GetConsoleUnsafe();
+		return console ? console->GetControlManager()->GetPollCounter() : 0;
+	}
+
+	DllExport bool __stdcall WasLastFrameLag()
+	{
+		IConsole* console = _emu->GetConsoleUnsafe();
+		return console ? console->GetControlManager()->WasLastFrameLag() : false;
+	}
+
+	//Lag flags per absolute poll index: 0 = unknown, 1 = input read, 2 = lag frame
+	DllExport void __stdcall GetLagLog(uint32_t startPoll, uint32_t count, uint8_t* out)
+	{
+		IConsole* console = _emu->GetConsoleUnsafe();
+		if(console) {
+			console->GetControlManager()->GetLagLog(startPoll, count, out);
+		} else {
+			memset(out, 0, count);
+		}
+	}
+
+	DllExport void __stdcall TasSetEnabled(bool enabled)
+	{
+		_emu->GetTasInput()->SetEnabled(enabled);
+	}
+
+	DllExport void __stdcall TasSetAutoStart(bool autoStart)
+	{
+		_emu->GetTasInput()->SetAutoStart(autoStart);
+	}
+
+	DllExport void __stdcall TasSetRows(uint32_t startRow, uint32_t rowCount, uint16_t* masks)
+	{
+		_emu->GetTasInput()->SetRows(startRow, rowCount, masks);
+	}
+
+	DllExport void __stdcall TasTruncate(uint32_t rowCount)
+	{
+		_emu->GetTasInput()->Truncate(rowCount);
+	}
+
+	DllExport void __stdcall TasSetPosition(int32_t frameRow)
+	{
+		_emu->GetTasInput()->SetPosition(frameRow);
+	}
+
+	DllExport void __stdcall TasGetState(TasProviderState* state)
+	{
+		_emu->GetTasInput()->GetState(state);
+	}
+
+	DllExport void __stdcall TasGetLagLog(uint32_t startRow, uint32_t count, uint8_t* out)
+	{
+		_emu->GetTasInput()->GetLagLog(startRow, count, out);
 	}
 
 	DllExport SystemMouseState __stdcall GetSystemMouseState(void* rendererHandle)
